@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blood Finder System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            cursor: pointer;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .tab:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+        }
+
+        .tab.active {
+            background: white;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .content {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: transform 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .donor-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+
+        .donor-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+
+        .blood-type {
+            display: inline-block;
+            background: #dc3545;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 18px;
+            margin-right: 10px;
+        }
+
+        .donor-info {
+            margin-top: 10px;
+        }
+
+        .donor-info p {
+            margin: 5px 0;
+            color: #333;
+        }
+
+        .search-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+            font-size: 18px;
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #c3e6cb;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .donor-actions {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-contact {
+            background: #28a745;
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+
+        .btn-delete {
+            background: #dc3545;
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 36px;
+            font-weight: bold;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .search-section {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🩸 Blood Finder System</h1>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('search')">Search Donors</button>
+            <button class="tab" onclick="showTab('register')">Register as Donor</button>
+            <button class="tab" onclick="showTab('manage')">Manage Donors</button>
+            <button class="tab" onclick="showTab('stats')">Statistics</button>
+        </div>
+
+        <div class="content">
+            <!-- Search Donors Tab -->
+            <div id="search-tab" class="tab-content">
+                <h2 style="margin-bottom: 20px; color: #333;">Find Blood Donors</h2>
+                
+                <div class="search-section">
+                    <div class="form-group">
+                        <label>Blood Type</label>
+                        <select id="searchBloodType">
+                            <option value="">All Types</option>
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB-</option>
+                            <option value="O+">O+</option>
+                            <option value="O-">O-</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>City</label>
+                        <input type="text" id="searchCity" placeholder="Enter city">
+                    </div>
+
+                    <div class="form-group" style="display: flex; align-items: flex-end;">
+                        <button onclick="searchDonors()" style="width: 100%;">Search</button>
+                    </div>
+                </div>
+
+                <div id="searchResults"></div>
+            </div>
+
+            <!-- Register Tab -->
+            <div id="register-tab" class="tab-content hidden">
+                <h2 style="margin-bottom: 20px; color: #333;">Register as Blood Donor</h2>
+                
+                <div id="successMessage" class="success-message hidden">
+                    Successfully registered as a donor! Thank you for saving lives.
+                </div>
+
+                <form onsubmit="registerDonor(event)">
+                    <div class="form-group">
+                        <label>Full Name *</label>
+                        <input type="text" id="donorName" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Blood Type *</label>
+                        <select id="donorBloodType" required>
+                            <option value="">Select Blood Type</option>
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB-</option>
+                            <option value="O+">O+</option>
+                            <option value="O-">O-</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Age *</label>
+                        <input type="number" id="donorAge" min="18" max="65" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Phone Number *</label>
+                        <input type="tel" id="donorPhone" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="donorEmail">
+                    </div>
+
+                    <div class="form-group">
+                        <label>City *</label>
+                        <input type="text" id="donorCity" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Address</label>
+                        <input type="text" id="donorAddress">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Last Donation Date</label>
+                        <input type="date" id="lastDonation">
+                    </div>
+
+                    <button type="submit">Register as Donor</button>
+                </form>
+            </div>
+
+            <!-- Manage Donors Tab -->
+            <div id="manage-tab" class="tab-content hidden">
+                <h2 style="margin-bottom: 20px; color: #333;">Manage Donors</h2>
+                <div id="allDonors"></div>
+            </div>
+
+            <!-- Statistics Tab -->
+            <div id="stats-tab" class="tab-content hidden">
+                <h2 style="margin-bottom: 20px; color: #333;">Blood Donor Statistics</h2>
+                <div class="stats" id="statsContainer"></div>
+                <div id="bloodTypeStats"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // In-memory storage for donors
+        let donors = [
+            {
+                id: 1,
+                name: "Rajesh Kumar",
+                bloodType: "O+",
+                age: 32,
+                phone: "+91 98765 43210",
+                email: "rajesh@email.com",
+                city: "Mumbai",
+                address: "Andheri West",
+                lastDonation: "2024-08-15"
+            },
+            {
+                id: 2,
+                name: "Priya Sharma",
+                bloodType: "A+",
+                age: 28,
+                phone: "+91 98765 43211",
+                email: "priya@email.com",
+                city: "Pune",
+                address: "Koregaon Park",
+                lastDonation: "2024-09-10"
+            },
+            {
+                id: 3,
+                name: "Amit Patel",
+                bloodType: "B+",
+                age: 35,
+                phone: "+91 98765 43212",
+                email: "amit@email.com",
+                city: "Mumbai",
+                address: "Bandra East",
+                lastDonation: "2024-07-20"
+            }
+        ];
+
+        let nextId = 4;
+
+        function showTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.add('hidden');
+            });
+
+            // Remove active class from all tab buttons
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Show selected tab
+            document.getElementById(tabName + '-tab').classList.remove('hidden');
+            event.target.classList.add('active');
+
+            // Load content for specific tabs
+            if (tabName === 'manage') {
+                displayAllDonors();
+            } else if (tabName === 'stats') {
+                displayStatistics();
+            } else if (tabName === 'search') {
+                searchDonors();
+            }
+        }
+
+        function registerDonor(event) {
+            event.preventDefault();
+
+            const donor = {
+                id: nextId++,
+                name: document.getElementById('donorName').value,
+                bloodType: document.getElementById('donorBloodType').value,
+                age: parseInt(document.getElementById('donorAge').value),
+                phone: document.getElementById('donorPhone').value,
+                email: document.getElementById('donorEmail').value,
+                city: document.getElementById('donorCity').value,
+                address: document.getElementById('donorAddress').value,
+                lastDonation: document.getElementById('lastDonation').value
+            };
+
+            donors.push(donor);
+
+            // Show success message
+            document.getElementById('successMessage').classList.remove('hidden');
+
+            // Clear form
+            event.target.reset();
+
+            // Hide success message after 3 seconds
+            setTimeout(() => {
+                document.getElementById('successMessage').classList.add('hidden');
+            }, 3000);
+        }
+
+        function searchDonors() {
+            const bloodType = document.getElementById('searchBloodType').value;
+            const city = document.getElementById('searchCity').value.toLowerCase();
+
+            let filtered = donors.filter(donor => {
+                const matchesBloodType = !bloodType || donor.bloodType === bloodType;
+                const matchesCity = !city || donor.city.toLowerCase().includes(city);
+                return matchesBloodType && matchesCity;
+            });
+
+            displayDonors(filtered, 'searchResults');
+        }
+
+        function displayDonors(donorList, containerId) {
+            const container = document.getElementById(containerId);
+
+            if (donorList.length === 0) {
+                container.innerHTML = '<div class="no-results">No donors found matching your criteria.</div>';
+                return;
+            }
+
+            container.innerHTML = donorList.map(donor => `
+                <div class="donor-card">
+                    <div>
+                        <span class="blood-type">${donor.bloodType}</span>
+                        <strong style="font-size: 20px;">${donor.name}</strong>
+                    </div>
+                    <div class="donor-info">
+                        <p><strong>Age:</strong> ${donor.age} years</p>
+                        <p><strong>Phone:</strong> ${donor.phone}</p>
+                        ${donor.email ? `<p><strong>Email:</strong> ${donor.email}</p>` : ''}
+                        <p><strong>City:</strong> ${donor.city}</p>
+                        ${donor.address ? `<p><strong>Address:</strong> ${donor.address}</p>` : ''}
+                        ${donor.lastDonation ? `<p><strong>Last Donation:</strong> ${donor.lastDonation}</p>` : ''}
+                    </div>
+                    <div class="donor-actions">
+                        <button class="btn-contact" onclick="contactDonor('${donor.phone}')">Contact Donor</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function displayAllDonors() {
+            const container = document.getElementById('allDonors');
+
+            if (donors.length === 0) {
+                container.innerHTML = '<div class="no-results">No donors registered yet.</div>';
+                return;
+            }
+
+            container.innerHTML = donors.map(donor => `
+                <div class="donor-card">
+                    <div>
+                        <span class="blood-type">${donor.bloodType}</span>
+                        <strong style="font-size: 20px;">${donor.name}</strong>
+                    </div>
+                    <div class="donor-info">
+                        <p><strong>Age:</strong> ${donor.age} years</p>
+                        <p><strong>Phone:</strong> ${donor.phone}</p>
+                        ${donor.email ? `<p><strong>Email:</strong> ${donor.email}</p>` : ''}
+                        <p><strong>City:</strong> ${donor.city}</p>
+                        ${donor.address ? `<p><strong>Address:</strong> ${donor.address}</p>` : ''}
+                        ${donor.lastDonation ? `<p><strong>Last Donation:</strong> ${donor.lastDonation}</p>` : ''}
+                    </div>
+                    <div class="donor-actions">
+                        <button class="btn-contact" onclick="contactDonor('${donor.phone}')">Contact</button>
+                        <button class="btn-delete" onclick="deleteDonor(${donor.id})">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function deleteDonor(id) {
+            if (confirm('Are you sure you want to remove this donor?')) {
+                donors = donors.filter(donor => donor.id !== id);
+                displayAllDonors();
+            }
+        }
+
+        function contactDonor(phone) {
+            alert(`Contact donor at: ${phone}`);
+        }
+
+        function displayStatistics() {
+            const totalDonors = donors.length;
+            const bloodTypes = {};
+
+            donors.forEach(donor => {
+                bloodTypes[donor.bloodType] = (bloodTypes[donor.bloodType] || 0) + 1;
+            });
+
+            const cities = {};
+            donors.forEach(donor => {
+                cities[donor.city] = (cities[donor.city] || 0) + 1;
+            });
+
+            const statsContainer = document.getElementById('statsContainer');
+            statsContainer.innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-number">${totalDonors}</div>
+                    <div class="stat-label">Total Donors</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${Object.keys(bloodTypes).length}</div>
+                    <div class="stat-label">Blood Types</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${Object.keys(cities).length}</div>
+                    <div class="stat-label">Cities Covered</div>
+                </div>
+            `;
+
+            const bloodTypeStatsContainer = document.getElementById('bloodTypeStats');
+            bloodTypeStatsContainer.innerHTML = `
+                <h3 style="margin-top: 30px; margin-bottom: 15px; color: #333;">Donors by Blood Type</h3>
+                ${Object.entries(bloodTypes).map(([type, count]) => `
+                    <div class="donor-card">
+                        <span class="blood-type">${type}</span>
+                        <span style="font-size: 20px; font-weight: bold; margin-left: 15px;">${count} Donors</span>
+                    </div>
+                `).join('')}
+            `;
+        }
+
+        // Initialize with search results
+        searchDonors();
+    </script>
+</body>
+</html>
